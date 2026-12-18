@@ -16,6 +16,14 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Default lane: the version in .node-version (also used by lint, build and publish)
+          - node_version_file: .node-version
+          # Previous LTS, exact version
+          - node_version: 24.24.0
 
     permissions:
       contents: read
@@ -29,7 +37,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version-file: .node-version
+          node-version: ${{ matrix.node_version }}
+          node-version-file: ${{ matrix.node_version_file }}
           cache: pnpm
 
       - name: Install dependencies
